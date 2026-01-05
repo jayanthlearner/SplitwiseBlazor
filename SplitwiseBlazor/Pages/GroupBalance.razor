@@ -1,0 +1,33 @@
+﻿@page "/groups/{GroupId:int}/balances"
+@using SplitwiseBlazor.Models
+@inject BalanceService BalanceService
+
+<h3>Group Balances</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in balances)
+        {
+            <tr class="@(b.Balance < 0 ? "table-danger" : "table-success")">
+                <td>@b.UserName</td>
+                <td>₹@b.Balance</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter] public int GroupId { get; set; }
+    List<BalanceDto> balances;
+
+    protected override void OnInitialized()
+    {
+        balances = BalanceService.GetGroupBalances(GroupId);
+    }
+}

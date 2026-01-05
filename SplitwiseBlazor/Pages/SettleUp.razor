@@ -1,0 +1,23 @@
+﻿@page "/groups/{GroupId:int}/settle"
+@using SplitwiseBlazor.Models
+@using SplitwiseBlazor.Services
+@inject BalanceService BalanceService
+@inject SettlementService SettlementService
+
+<ul>
+    @foreach (var s in settlements)
+    {
+        <li>@s.From pays @s.To ₹@s.Amount</li>
+    }
+</ul>
+
+@code {
+    [Parameter] public int GroupId { get; set; }
+    List<SettlementDto> settlements;
+
+    protected override void OnInitialized()
+    {
+        var balances = BalanceService.GetGroupBalances(GroupId);
+        settlements = SettlementService.Calculate(balances);
+    }
+}

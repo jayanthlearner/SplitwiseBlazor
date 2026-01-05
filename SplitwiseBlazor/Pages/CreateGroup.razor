@@ -1,0 +1,39 @@
+﻿@page "/groups/create"
+@using SplitwiseBlazor.Data
+@using SplitwiseBlazor.Models
+@using SplitwiseBlazor.Services
+@inject GroupService GroupService
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h3>Create Group</h3>
+
+<input @bind="name" placeholder="Group name" />
+
+@foreach (var u in users)
+{
+    <div>
+        <input type="checkbox" @onchange="e => selected[u.Id] = (bool)e.Value" />
+        @u.Name
+    </div>
+}
+
+<button @onclick="CreateAsync">Create</button>
+
+@code {
+    string name = "";
+    List<UserProfile> users;
+    Dictionary<int, bool> selected = new();
+
+    protected override void OnInitialized()
+    {
+        users = Db.UserProfiles.ToList();
+        foreach (var u in users) selected[u.Id] = false;
+    }
+
+    async Task CreateAsync()
+    {
+        await GroupService.CreateGroupAsync(name, selected.Where(x => x.Value).Select(x => x.Key).ToList());
+        Nav.NavigateTo("/groups");
+    }
+}

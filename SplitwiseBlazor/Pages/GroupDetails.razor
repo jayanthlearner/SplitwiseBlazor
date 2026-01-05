@@ -1,0 +1,35 @@
+﻿@page "/groups/{GroupId:int}"
+@using SplitwiseBlazor.Data
+@using SplitwiseBlazor.Models
+@using SplitwiseBlazor.Services
+@inject AppDbContext Db
+@inject ExpenseService ExpenseService
+
+<h3>Group</h3>
+
+<input @bind="desc" />
+<input type="number" @bind="amount" />
+
+<select @bind="paidBy">
+    @foreach (var m in members)
+    {
+        <option value="@m.User.Id">@m.User.Name</option>
+    }
+</select>
+
+<button @onclick="AddAsync">Add</button>
+
+@code {
+    [Parameter] public int GroupId { get; set; }
+    string desc = ""; decimal amount; int paidBy;
+    List<GroupMember> members;
+
+    protected override void OnInitialized()
+    {
+        members = Db.GroupMembers.Where(m => m.GroupId == GroupId).ToList();
+        paidBy = members.First().UserId;
+    }
+
+    async Task AddAsync()
+        => await ExpenseService.AddExpense(GroupId, desc, amount, paidBy);
+}

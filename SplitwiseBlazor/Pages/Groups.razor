@@ -1,0 +1,27 @@
+﻿@page "/groups"
+@using SplitwiseBlazor.Models
+@using SplitwiseBlazor.Services
+@inject GroupService GroupService
+
+<h3>Groups</h3>
+<a href="/groups/create">+ Create Group</a>
+
+@if (groups == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @foreach (var g in groups)
+        {
+            <li><a href="/groups/@g.Id">@g.Name</a></li>
+        }
+    </ul>
+}
+
+@code {
+    List<Group>? groups;
+    protected override async Task OnInitializedAsync()
+        => groups = await GroupService.GetAllGroupsAsync();
+}
